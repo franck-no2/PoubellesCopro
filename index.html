@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planning Poubelles — Copropriété</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --green-dot: #10b981;
+      --yellow-bg: #fffbeb;
+      --yellow-text: #92400e;
+      --yellow-dot: #f59e0b;
+      --primary: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+
+    header, .counter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rule-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+    }
+
+    .rule-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: #a7f3d0;
+    }
+
+    .rule-yellow {
+      background: var(--yellow-bg);
+      color: var(--yellow-text);
+      border-color: #fde68a;
+    }
+
+    .counter-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0 0 10px;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+    }
+
+    .counter-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.84rem;
+    }
+
+    .counter-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 6px;
+    }
+
+    .counter-val {
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-info {
+      display: block;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .status-error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item.past {
+      opacity: 0.62;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-verte {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .badge-jaune {
+      background: var(--yellow-bg);
+      color: var(--yellow-text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot-verte { background: var(--green-dot); }
+    .dot-jaune { background: var(--yellow-dot); }
+
+    .date-text {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .action-text {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .saving-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .copro-select {
+      font-weight: 600;
+      min-width: 215px;
+    }
+
+    @media (max-width: 600px) {
+      .item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .item-right {
+        justify-content: space-between;
+      }
+      .copro-select {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🗑️ Planning Poubelles — Copropriété</h1>
+      <p class="subtitle">Sélectionnez un nom dans la liste déroulante pour mettre à jour le tour partagé.</p>
+
+      <div class="rules">
+        <div class="rule-box rule-green">
+          <strong>Poubelles vertes :</strong> sorties le <strong>mardi soir</strong>, rentrées le <strong>mercredi matin</strong>.
+        </div>
+        <div class="rule-box rule-yellow">
+          <strong>Poubelles jaunes :</strong> sorties le <strong>dimanche soir</strong> avant une semaine paire, rentrées le <strong>lundi matin</strong> de semaine paire.
+        </div>
+      </div>
+    </header>
+
+    <section class="counter-card" aria-label="Compteur de tours">
+      <div class="counter-title">Répartition totale des tours sur le planning</div>
+      <div id="counterGrid" class="counter-grid"></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters">
+        <select id="filterPoubelle" aria-label="Filtrer par poubelle">
+          <option value="ALL">Toutes les poubelles</option>
+          <option value="Verte">Poubelles vertes</option>
+          <option value="Jaune">Poubelles jaunes</option>
+        </select>
+
+        <select id="filterCopro" aria-label="Filtrer par copropriétaire">
+          <option value="ALL">Tous les foyers (6)</option>
+          <option value="VENISSE/GALISSIER">VENISSE/GALISSIER</option>
+          <option value="BELLEIL">BELLEIL</option>
+          <option value="SANJABI/SIYAHKALROUDI">SANJABI/SIYAHKALROUDI</option>
+          <option value="PLANTEC">PLANTEC</option>
+          <option value="MOURET">MOURET</option>
+          <option value="PORTEL/QUINTANA">PORTEL/QUINTANA</option>
+        </select>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="upcomingOnly" checked />
+          À venir uniquement
+        </label>
+      </div>
+
+      <button id="refreshBtn" class="primary" type="button">↻ Actualiser</button>
+    </div>
+
+    <div id="statusBanner" class="status-banner" role="status"></div>
+    <div id="planningList" class="list"></div>
+  </div>
+
+  <script>
+    // Remplacez cette URL par celle de votre déploiement Google Apps Script (/exec)
+    const API_URL = "https://script.google.com/macros/s/AKfycbzySW1wQPGat2DIQU8bIKSvDg2Tjs7O-YHHrhLnzuQZe5RQCr62_a781QOyw1VvNBZs5A/exec";
+
+    const COPROS = [
+      "VENISSE/GALISSIER",
+      "BELLEIL",
+      "SANJABI/SIYAHKALROUDI",
+      "PLANTEC",
+      "MOURET",
+      "PORTEL/QUINTANA"
+    ];
+
+    let rowsData = [];
+
+    const listEl = document.getElementById("planningList");
+    const counterGridEl = document.getElementById("counterGrid");
+    const statusEl = document.getElementById("statusBanner");
+    const filterPoubelleEl = document.getElementById("filterPoubelle");
+    const filterCoproEl = document.getElementById("filterCopro");
+    const upcomingOnlyEl = document.getElementById("upcomingOnly");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function showStatus(message, type = "info") {
+      statusEl.textContent = message;
+      statusEl.className = `status-banner status-${type}`;
+    }
+
+    function hideStatus() {
+      statusEl.className = "status-banner";
+      statusEl.textContent = "";
+    }
+
+    // Parse une date ISO (ex: 2027-01-04T23:00:00.000Z) ou texte FR (ex: Mardi 05/01/2027)
+    function parseDateFR(rawDate) {
+      if (!rawDate) return null;
+      const str = String(rawDate).trim();
+
+      // Format texte "Mardi 05/01/2027" ou "05/01/2027"
+      const frMatch = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (frMatch) {
+        const jour = Number(frMatch[1]);
+        const mois = Number(frMatch[2]) - 1;
+        const annee = Number(frMatch[3]);
+        return new Date(annee, mois, jour, 12, 0, 0);
+      }
+
+      // Format ISO renvoyé par Google Sheets (ex: 2027-01-04T23:00:00.000Z -> 5 janvier à Paris)
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const parts = new Intl.DateTimeFormat("fr-FR", {
+          timeZone: "Europe/Paris",
+          year: "numeric",
+          month: "numeric",
+          day: "numeric"
+        }).formatToParts(parsed);
+
+        const day = Number(parts.find((p) => p.type === "day").value);
+        const month = Number(parts.find((p) => p.type === "month").value) - 1;
+        const year = Number(parts.find((p) => p.type === "year").value);
+        return new Date(year, month, day, 12, 0, 0);
+      }
+
+      return null;
+    }
+
+    // Affiche proprement "mardi 5 janvier" (ajoute l'année uniquement si différente de l'année en cours ou prochaine)
+    function formatJolieDate(rawDate) {
+      const dateObj = parseDateFR(rawDate);
+      if (!dateObj) return String(rawDate || "");
+
+      return new Intl.DateTimeFormat("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      }).format(dateObj);
+    }
+
+    function isDatePassee(rawDate) {
+      const dateObj = parseDateFR(rawDate);
+      if (!dateObj) return false;
+      const aujourdhui = new Date();
+      aujourdhui.setHours(0, 0, 0, 0);
+      return dateObj < aujourdhui;
+    }
+
+    function rendreCompteur() {
+      const counts = {};
+      COPROS.forEach((c) => { counts[c] = 0; });
+
+      rowsData.forEach((row) => {
+        if (row.copro && Object.prototype.hasOwnProperty.call(counts, row.copro)) {
+          counts[row.copro]++;
+        }
+      });
+
+      counterGridEl.innerHTML = "";
+      COPROS.forEach((name) => {
+        const pill = document.createElement("div");
+        pill.className = "counter-pill";
+        pill.innerHTML = `
+          <span class="counter-name" title="${name}">${name}</span>
+          <span class="counter-val">${counts[name]} tour${counts[name] > 1 ? "s" : ""}</span>
+        `;
+        counterGridEl.appendChild(pill);
+      });
+    }
+
+    async function chargerPlanning() {
+      if (!API_URL || API_URL.startsWith("COLLEZ_ICI")) {
+        showStatus("Configurez d'abord la constante API_URL dans index.html avec l'URL de votre Apps Script.", "error");
+        return;
+      }
+
+      refreshBtn.disabled = true;
+      showStatus("Chargement du planning en cours...", "info");
+
+      try {
+        const res = await fetch(API_URL, { method: "GET" });
+        if (!res.ok) throw new Error("Réponse réseau invalide");
+        const data = await res.json();
+        rowsData = Array.isArray(data) ? data : [];
+        hideStatus();
+        rendreCompteur();
+        rendreListe();
+      } catch (err) {
+        console.error(err);
+        showStatus("Impossible de charger le planning. Vérifiez l'URL de l'Apps Script et les droits d'accès (« Tout le monde »).", "error");
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    async function mettreAJourCopro(id, nouveauCopro, selectEl, savingEl) {
+      const ancienneValeur = selectEl.dataset.currentValue;
+      selectEl.disabled = true;
+      savingEl.textContent = "Enregistrement...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ id, nouveauCopro })
+        });
+
+        const result = await res.json();
+        if (result.status !== "success") {
+          throw new Error(result.message || "Échec de la mise à jour");
+        }
+
+        const item = rowsData.find((r) => String(r.id) === String(id));
+        if (item) item.copro = nouveauCopro;
+        selectEl.dataset.currentValue = nouveauCopro;
+
+        rendreCompteur();
+
+        savingEl.textContent = "✓ Enregistré";
+        setTimeout(() => {
+          if (savingEl.textContent === "✓ Enregistré") savingEl.textContent = "";
+        }, 2000);
+      } catch (err) {
+        console.error(err);
+        selectEl.value = ancienneValeur;
+        savingEl.textContent = "Erreur";
+        showStatus("La modification n'a pas pu être enregistrée. Réessayez dans un instant.", "error");
+      } finally {
+        selectEl.disabled = false;
+      }
+    }
+
+    function rendreListe() {
+      const poubelleFilter = filterPoubelleEl.value;
+      const coproFilter = filterCoproEl.value;
+      const onlyUpcoming = upcomingOnlyEl.checked;
+
+      const filtered = rowsData.filter((row) => {
+        const matchPoubelle = poubelleFilter === "ALL" || row.poubelle === poubelleFilter;
+        const matchCopro = coproFilter === "ALL" || row.copro === coproFilter;
+        const matchDate = !onlyUpcoming || !isDatePassee(row.date);
+        return matchPoubelle && matchCopro && matchDate;
+      });
+
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="item"><span class="action-text">Aucun créneau à afficher avec ces filtres.</span></div>`;
+        return;
+      }
+
+      filtered.forEach((row) => {
+        const isJaune = String(row.poubelle).toLowerCase().includes("jaune");
+        const badgeClass = isJaune ? "badge-jaune" : "badge-verte";
+        const dotClass = isJaune ? "dot-jaune" : "dot-verte";
+        const passee = isDatePassee(row.date);
+
+        const card = document.createElement("div");
+        card.className = passee ? "item past" : "item";
+
+        const left = document.createElement("div");
+        left.className = "item-left";
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${badgeClass}`;
+        badge.innerHTML = `<span class="dot ${dotClass}"></span>${row.poubelle || ""}`;
+
+        const jolieDate = formatJolieDate(row.date);
+
+        const info = document.createElement("div");
+        info.innerHTML = `
+          <div class="date-text">${jolieDate}</div>
+          <div class="action-text">${row.action || ""}</div>
+        `;
+
+        left.appendChild(badge);
+        left.appendChild(info);
+
+        const right = document.createElement("div");
+        right.className = "item-right";
+
+        const savingTag = document.createElement("span");
+        savingTag.className = "saving-tag";
+
+        const select = document.createElement("select");
+        select.className = "copro-select";
+        select.setAttribute("aria-label", `Copropriétaire pour ${jolieDate} ${row.action}`);
+
+        const optionsSet = new Set(COPROS);
+        if (row.copro) optionsSet.add(row.copro);
+
+        optionsSet.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          if (name === row.copro) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.dataset.currentValue = row.copro || "";
+        select.addEventListener("change", (e) => {
+          mettreAJourCopro(row.id, e.target.value, select, savingTag);
+        });
+
+        right.appendChild(savingTag);
+        right.appendChild(select);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        listEl.appendChild(card);
+      });
+    }
+
+    filterPoubelleEl.addEventListener("change", rendreListe);
+    filterCoproEl.addEventListener("change", rendreListe);
+    upcomingOnlyEl.addEventListener("change", rendreListe);
+    refreshBtn.addEventListener("click", chargerPlanning);
+
+    chargerPlanning();
+  </script>
+</body>
+</html>
