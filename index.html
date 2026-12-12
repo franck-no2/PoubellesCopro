@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 840px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 20px 14px 48px;
     }
@@ -106,7 +106,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 9px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
     }
 
     .counter-name {
@@ -145,19 +145,19 @@
 
     select, button {
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 7px 11px;
     }
 
     .checkbox-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -177,7 +177,7 @@
       border-color: var(--primary);
     }
 
-    button:disabled {
+    button:disabled, select:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
@@ -204,26 +204,76 @@
       border: 1px solid #fecaca;
     }
 
-    .list {
+    .weeks-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
-    .item {
+    .week-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .week-card.past {
+      opacity: 0.62;
+    }
+
+    .week-header {
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
 
-    .item.past {
-      opacity: 0.62;
+    .week-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .week-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .week-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .week-select {
+      font-weight: 600;
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #1e3a8a;
+    }
+
+    .week-items {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item {
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item:last-child {
+      border-bottom: none;
     }
 
     .item-left {
@@ -236,7 +286,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
@@ -264,12 +314,12 @@
 
     .date-text {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
     }
 
     .action-text {
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .item-right {
@@ -281,13 +331,13 @@
     .saving-tag {
       font-size: 0.78rem;
       color: var(--muted);
-      min-width: 72px;
+      min-width: 74px;
       text-align: right;
     }
 
     .copro-select {
       font-weight: 600;
-      min-width: 215px;
+      min-width: 175px;
     }
 
     @media (max-width: 600px) {
@@ -309,7 +359,7 @@
   <div class="container">
     <header>
       <h1>🗑️ Planning Poubelles — Copropriété</h1>
-      <p class="subtitle">Sélectionnez un nom dans la liste déroulante pour mettre à jour le tour partagé.</p>
+      <p class="subtitle">Rotation par semaine (du lundi au dimanche). Modifiez un créneau seul ou toute la semaine en cas d'empêchement.</p>
 
       <div class="rules">
         <div class="rule-box rule-green">
@@ -322,7 +372,7 @@
     </header>
 
     <section class="counter-card" aria-label="Compteur de tours">
-      <div class="counter-title">Répartition totale des tours sur le planning</div>
+      <div class="counter-title">Compteur total de passages (sorties et rentrées)</div>
       <div id="counterGrid" class="counter-grid"></div>
     </section>
 
@@ -336,10 +386,10 @@
 
         <select id="filterCopro" aria-label="Filtrer par copropriétaire">
           <option value="ALL">Tous les foyers (6)</option>
-          <option value="Franck">Franck</option>
+          <option value="Franck/Hélène">Franck/Hélène</option>
+          <option value="Ramtin/Taftan">Ramtin/Taftan</option>
+          <option value="René/Isabelle">René/Isabelle</option>
           <option value="Corinne">Corinne</option>
-          <option value="Ramtin">Ramtin</option>
-          <option value="René">René</option>
           <option value="Agnès">Agnès</option>
           <option value="Emmanuel">Emmanuel</option>
         </select>
@@ -354,7 +404,7 @@
     </div>
 
     <div id="statusBanner" class="status-banner" role="status"></div>
-    <div id="planningList" class="list"></div>
+    <div id="planningList" class="weeks-list"></div>
   </div>
 
   <script>
@@ -362,10 +412,10 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzySW1wQPGat2DIQU8bIKSvDg2Tjs7O-YHHrhLnzuQZe5RQCr62_a781QOyw1VvNBZs5A/exec";
 
     const COPROS = [
-      "Franck",
+      "Franck/Hélène",
+      "Ramtin/Taftan",
+      "René/Isabelle",
       "Corinne",
-      "Ramtin",
-      "René",
       "Agnès",
       "Emmanuel"
     ];
@@ -390,12 +440,10 @@
       statusEl.textContent = "";
     }
 
-    // Parse une date ISO (ex: 2027-01-04T23:00:00.000Z) ou texte FR (ex: Mardi 05/01/2027)
     function parseDateFR(rawDate) {
       if (!rawDate) return null;
       const str = String(rawDate).trim();
 
-      // Format texte "Mardi 05/01/2027" ou "05/01/2027"
       const frMatch = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
       if (frMatch) {
         const jour = Number(frMatch[1]);
@@ -404,7 +452,6 @@
         return new Date(annee, mois, jour, 12, 0, 0);
       }
 
-      // Format ISO renvoyé par Google Sheets (ex: 2027-01-04T23:00:00.000Z -> 5 janvier à Paris)
       const parsed = new Date(str);
       if (!isNaN(parsed.getTime())) {
         const parts = new Intl.DateTimeFormat("fr-FR", {
@@ -423,7 +470,6 @@
       return null;
     }
 
-    // Affiche proprement "mardi 5 janvier" (ajoute l'année uniquement si différente de l'année en cours ou prochaine)
     function formatJolieDate(rawDate) {
       const dateObj = parseDateFR(rawDate);
       if (!dateObj) return String(rawDate || "");
@@ -443,6 +489,27 @@
       return dateObj < aujourdhui;
     }
 
+    // Calcule une clé de semaine ISO si la colonne "semaine" est absente
+    function getWeekKeyFromDate(rawDate) {
+      const dateObj = parseDateFR(rawDate);
+      if (!dateObj) return "Semaine";
+      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-S${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function formatLibelleSemaine(weekKey) {
+      const match = String(weekKey).match(/^(\d{4})-S(\d{2})$/);
+      if (!match) return weekKey;
+      const num = Number(match[2]);
+      const parite = num % 2 === 0 ? "semaine paire" : "semaine impaire";
+      return `Semaine ${num} (${parite})`;
+    }
+
+    // Compteur inchangé : compte chaque entrée/sortie individuellement
     function rendreCompteur() {
       const counts = {};
       COPROS.forEach((c) => { counts[c] = 0; });
@@ -459,7 +526,7 @@
         pill.className = "counter-pill";
         pill.innerHTML = `
           <span class="counter-name" title="${name}">${name}</span>
-          <span class="counter-val">${counts[name]} tour${counts[name] > 1 ? "s" : ""}</span>
+          <span class="counter-val">${counts[name]}</span>
         `;
         counterGridEl.appendChild(pill);
       });
@@ -484,12 +551,13 @@
         rendreListe();
       } catch (err) {
         console.error(err);
-        showStatus("Impossible de charger le planning. Vérifiez l'URL de l'Apps Script et les droits d'accès (« Tout le monde »).", "error");
+        showStatus("Impossible de charger le planning. Vérifiez l'URL de l'Apps Script.", "error");
       } finally {
         refreshBtn.disabled = false;
       }
     }
 
+    // Modification d'un seul créneau
     async function mettreAJourCopro(id, nouveauCopro, selectEl, savingEl) {
       const ancienneValeur = selectEl.dataset.currentValue;
       selectEl.disabled = true;
@@ -509,19 +577,50 @@
 
         const item = rowsData.find((r) => String(r.id) === String(id));
         if (item) item.copro = nouveauCopro;
-        selectEl.dataset.currentValue = nouveauCopro;
 
         rendreCompteur();
-
-        savingEl.textContent = "✓ Enregistré";
-        setTimeout(() => {
-          if (savingEl.textContent === "✓ Enregistré") savingEl.textContent = "";
-        }, 2000);
+        rendreListe();
       } catch (err) {
         console.error(err);
         selectEl.value = ancienneValeur;
         savingEl.textContent = "Erreur";
         showStatus("La modification n'a pas pu être enregistrée. Réessayez dans un instant.", "error");
+      } finally {
+        selectEl.disabled = false;
+      }
+    }
+
+    // Modification de toute la semaine d'un coup
+    async function mettreAJourSemaine(semaineKey, nouveauCopro, selectEl, statusSpan) {
+      if (!nouveauCopro) return;
+      selectEl.disabled = true;
+      statusSpan.textContent = "Mise à jour...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ semaine: semaineKey, nouveauCopro })
+        });
+
+        const result = await res.json();
+        if (result.status !== "success") {
+          throw new Error(result.message || "Échec de la mise à jour de la semaine");
+        }
+
+        rowsData.forEach((row) => {
+          const rowWeek = row.semaine || getWeekKeyFromDate(row.date);
+          if (String(rowWeek) === String(semaineKey)) {
+            row.copro = nouveauCopro;
+          }
+        });
+
+        rendreCompteur();
+        rendreListe();
+      } catch (err) {
+        console.error(err);
+        statusSpan.textContent = "Erreur";
+        showStatus("La mise à jour de la semaine a échoué. Réessayez dans un instant.", "error");
       } finally {
         selectEl.disabled = false;
       }
@@ -542,69 +641,143 @@
       listEl.innerHTML = "";
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="item"><span class="action-text">Aucun créneau à afficher avec ces filtres.</span></div>`;
+        listEl.innerHTML = `<div class="week-card"><div class="item"><span class="action-text">Aucun créneau à afficher avec ces filtres.</span></div></div>`;
         return;
       }
 
+      // Regrouper par semaine en conservant l'ordre chronologique
+      const weeksMap = new Map();
       filtered.forEach((row) => {
-        const isJaune = String(row.poubelle).toLowerCase().includes("jaune");
-        const badgeClass = isJaune ? "badge-jaune" : "badge-verte";
-        const dotClass = isJaune ? "dot-jaune" : "dot-verte";
-        const passee = isDatePassee(row.date);
+        const weekKey = row.semaine || getWeekKeyFromDate(row.date);
+        if (!weeksMap.has(weekKey)) {
+          weeksMap.set(weekKey, []);
+        }
+        weeksMap.get(weekKey).push(row);
+      });
 
-        const card = document.createElement("div");
-        card.className = passee ? "item past" : "item";
+      weeksMap.forEach((items, weekKey) => {
+        const allPast = items.every((r) => isDatePassee(r.date));
 
-        const left = document.createElement("div");
-        left.className = "item-left";
+        const weekCard = document.createElement("div");
+        weekCard.className = allPast ? "week-card past" : "week-card";
 
-        const badge = document.createElement("span");
-        badge.className = `badge ${badgeClass}`;
-        badge.innerHTML = `<span class="dot ${dotClass}"></span>${row.poubelle || ""}`;
+        // Déterminer si toute la semaine est attribuée à la même personne
+        const uniqueCopros = [...new Set(items.map((r) => r.copro).filter(Boolean))];
+        const commonCopro = uniqueCopros.length === 1 ? uniqueCopros[0] : "";
 
-        const jolieDate = formatJolieDate(row.date);
+        const header = document.createElement("div");
+        header.className = "week-header";
 
-        const info = document.createElement("div");
-        info.innerHTML = `
-          <div class="date-text">${jolieDate}</div>
-          <div class="action-text">${row.action || ""}</div>
-        `;
+        const title = document.createElement("div");
+        title.className = "week-title";
+        title.textContent = formatLibelleSemaine(weekKey);
 
-        left.appendChild(badge);
-        left.appendChild(info);
+        const actions = document.createElement("div");
+        actions.className = "week-actions";
 
-        const right = document.createElement("div");
-        right.className = "item-right";
+        const label = document.createElement("span");
+        label.className = "week-label";
+        label.textContent = "Toute la semaine :";
 
-        const savingTag = document.createElement("span");
-        savingTag.className = "saving-tag";
+        const weekStatus = document.createElement("span");
+        weekStatus.className = "saving-tag";
 
-        const select = document.createElement("select");
-        select.className = "copro-select";
-        select.setAttribute("aria-label", `Copropriétaire pour ${jolieDate} ${row.action}`);
+        const weekSelect = document.createElement("select");
+        weekSelect.className = "week-select";
+        weekSelect.setAttribute("aria-label", `Changer toute la ${formatLibelleSemaine(weekKey)}`);
 
-        const optionsSet = new Set(COPROS);
-        if (row.copro) optionsSet.add(row.copro);
+        const placeholderOpt = document.createElement("option");
+        placeholderOpt.value = "";
+        placeholderOpt.textContent = commonCopro ? `${commonCopro} (toute la semaine)` : "— Attribuer la semaine —";
+        weekSelect.appendChild(placeholderOpt);
 
-        optionsSet.forEach((name) => {
+        COPROS.forEach((name) => {
           const opt = document.createElement("option");
           opt.value = name;
           opt.textContent = name;
-          if (name === row.copro) opt.selected = true;
-          select.appendChild(opt);
+          if (name === commonCopro) opt.selected = true;
+          weekSelect.appendChild(opt);
         });
 
-        select.dataset.currentValue = row.copro || "";
-        select.addEventListener("change", (e) => {
-          mettreAJourCopro(row.id, e.target.value, select, savingTag);
+        weekSelect.addEventListener("change", (e) => {
+          if (e.target.value) {
+            mettreAJourSemaine(weekKey, e.target.value, weekSelect, weekStatus);
+          }
         });
 
-        right.appendChild(savingTag);
-        right.appendChild(select);
+        actions.appendChild(weekStatus);
+        actions.appendChild(label);
+        actions.appendChild(weekSelect);
 
-        card.appendChild(left);
-        card.appendChild(right);
-        listEl.appendChild(card);
+        header.appendChild(title);
+        header.appendChild(actions);
+        weekCard.appendChild(header);
+
+        const itemsContainer = document.createElement("div");
+        itemsContainer.className = "week-items";
+
+        items.forEach((row) => {
+          const isJaune = String(row.poubelle).toLowerCase().includes("jaune");
+          const badgeClass = isJaune ? "badge-jaune" : "badge-verte";
+          const dotClass = isJaune ? "dot-jaune" : "dot-verte";
+
+          const itemEl = document.createElement("div");
+          itemEl.className = "item";
+
+          const left = document.createElement("div");
+          left.className = "item-left";
+
+          const badge = document.createElement("span");
+          badge.className = `badge ${badgeClass}`;
+          badge.innerHTML = `<span class="dot ${dotClass}"></span>${row.poubelle || ""}`;
+
+          const jolieDate = formatJolieDate(row.date);
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div class="date-text">${jolieDate}</div>
+            <div class="action-text">${row.action || ""}</div>
+          `;
+
+          left.appendChild(badge);
+          left.appendChild(info);
+
+          const right = document.createElement("div");
+          right.className = "item-right";
+
+          const savingTag = document.createElement("span");
+          savingTag.className = "saving-tag";
+
+          const select = document.createElement("select");
+          select.className = "copro-select";
+          select.setAttribute("aria-label", `Copropriétaire pour ${jolieDate} ${row.action}`);
+
+          const optionsSet = new Set(COPROS);
+          if (row.copro) optionsSet.add(row.copro);
+
+          optionsSet.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            if (name === row.copro) opt.selected = true;
+            select.appendChild(opt);
+          });
+
+          select.dataset.currentValue = row.copro || "";
+          select.addEventListener("change", (e) => {
+            mettreAJourCopro(row.id, e.target.value, select, savingTag);
+          });
+
+          right.appendChild(savingTag);
+          right.appendChild(select);
+
+          itemEl.appendChild(left);
+          itemEl.appendChild(right);
+          itemsContainer.appendChild(itemEl);
+        });
+
+        weekCard.appendChild(itemsContainer);
+        listEl.appendChild(weekCard);
       });
     }
 
