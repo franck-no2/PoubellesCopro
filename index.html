@@ -366,7 +366,7 @@
           <strong>Poubelles vertes :</strong> sorties le <strong>mardi soir</strong>, rentrées le <strong>mercredi matin</strong>.
         </div>
         <div class="rule-box rule-yellow">
-          <strong>Poubelles jaunes :</strong> sorties le <strong>dimanche soir</strong> avant une semaine paire, rentrées le <strong>lundi matin</strong> de semaine paire.
+          <strong>Poubelles jaunes :</strong> sorties le <strong>dimanche soir</strong> avant une semaine impaire, rentrées le <strong>lundi matin</strong> de semaine impaire.
         </div>
       </div>
     </header>
@@ -504,9 +504,12 @@
     function formatLibelleSemaine(weekKey) {
       const match = String(weekKey).match(/^(\d{4})-S(\d{2})$/);
       if (!match) return weekKey;
+      const annee = match[1];
       const num = Number(match[2]);
-      const parite = num % 2 === 0 ? "semaine paire" : "semaine impaire";
-      return `Semaine ${num} (${parite})`;
+      const estImpaire = num % 2 !== 0;
+      // const infoJaune = estImpaire ? " · collecte jaunes lundi" : "";
+      // return `Semaine ${num} (${annee}, ${estImpaire ? "impaire" : "paire"}${infoJaune})`;
+      return `Semaine ${num} (${estImpaire ? "impaire — jaunes" : "paire"})`;
     }
 
     // Compteur inchangé : compte chaque entrée/sortie individuellement
