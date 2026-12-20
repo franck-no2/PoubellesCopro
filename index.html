@@ -18,6 +18,9 @@
       --yellow-bg: #fffbeb;
       --yellow-text: #92400e;
       --yellow-dot: #f59e0b;
+      --amber-bg: #fff7ed;
+      --amber-text: #9a3412;
+      --amber-border: #fed7aa;
       --primary: #2563eb;
     }
 
@@ -32,12 +35,12 @@
     }
 
     .container {
-      max-width: 860px;
+      max-width: 940px;
       margin: 0 auto;
-      padding: 20px 14px 48px;
+      padding: 20px 14px 56px;
     }
 
-    header, .counter-card {
+    header, .counter-card, .absences-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -83,12 +86,12 @@
       border-color: #fde68a;
     }
 
-    .counter-title {
-      font-size: 0.85rem;
+    .section-title {
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       margin: 0 0 10px;
     }
 
@@ -127,6 +130,22 @@
       white-space: nowrap;
     }
 
+    .absences-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .absence-chip {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -145,12 +164,12 @@
 
     select, button {
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 7px 11px;
+      padding: 7px 10px;
     }
 
     .checkbox-label {
@@ -169,6 +188,7 @@
     button {
       cursor: pointer;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     button.primary {
@@ -177,8 +197,28 @@
       border-color: var(--primary);
     }
 
+    button.btn-absent {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    button.btn-absent:hover:not(:disabled) {
+      background: #ffedd5;
+    }
+
+    button.btn-resume {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    button.btn-resume:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
     button:disabled, select:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -230,7 +270,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .week-title {
@@ -243,11 +283,6 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .week-label {
-      font-size: 0.8rem;
-      color: var(--muted);
     }
 
     .week-select {
@@ -280,6 +315,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -303,6 +339,16 @@
       color: var(--yellow-text);
     }
 
+    .badge-absent {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
     .dot {
       width: 8px;
       height: 8px;
@@ -319,38 +365,38 @@
 
     .action-text {
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .item-right {
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .saving-tag {
-      font-size: 0.78rem;
-      color: var(--muted);
-      min-width: 74px;
-      text-align: right;
+      flex-wrap: wrap;
     }
 
     .copro-select {
       font-weight: 600;
-      min-width: 175px;
+      min-width: 165px;
     }
 
-    @media (max-width: 600px) {
+    .absent-select {
+      font-size: 0.82rem;
+      max-width: 155px;
+    }
+
+    @media (max-width: 680px) {
       .item {
         flex-direction: column;
         align-items: stretch;
       }
       .item-right {
-        justify-content: space-between;
+        justify-content: flex-end;
       }
-      .copro-select {
+      .copro-select, .absent-select {
         flex: 1;
         min-width: 0;
+        max-width: none;
       }
     }
   </style>
@@ -359,7 +405,7 @@
   <div class="container">
     <header>
       <h1>🗑️ Planning Poubelles — Copropriété</h1>
-      <p class="subtitle">Rotation par semaine (du lundi au dimanche). Modifiez un créneau seul ou toute la semaine en cas d'empêchement.</p>
+      <p class="subtitle">Rotation hebdomadaire (semaines impaires en 2027 pour les poubelles jaunes). Absences sauvegardées avec reprogrammation équitable.</p>
 
       <div class="rules">
         <div class="rule-box rule-green">
@@ -372,8 +418,13 @@
     </header>
 
     <section class="counter-card" aria-label="Compteur de tours">
-      <div class="counter-title">Compteur total de passages (sorties et rentrées)</div>
+      <div class="section-title">Compteur total de passages (sorties et rentrées)</div>
       <div id="counterGrid" class="counter-grid"></div>
+    </section>
+
+    <section id="absencesSection" class="absences-card" style="display:none;" aria-label="Absences enregistrées">
+      <div class="section-title">Absences enregistrées (exclues des reprogrammations)</div>
+      <div id="absencesList" class="absences-list"></div>
     </section>
 
     <div class="toolbar">
@@ -390,8 +441,8 @@
           <option value="Ramtin/Taftan">Ramtin/Taftan</option>
           <option value="René/Isabelle">René/Isabelle</option>
           <option value="Corinne">Corinne</option>
-          <option value="Sylvie">Sylvie</option>
           <option value="Emmanuel">Emmanuel</option>
+          <option value="Sylvie">Sylvie</option>
         </select>
 
         <label class="checkbox-label">
@@ -416,14 +467,18 @@
       "Ramtin/Taftan",
       "René/Isabelle",
       "Corinne",
-      "Sylvie",
-      "Emmanuel"
+      "Emmanuel",
+      "Sylvie"
     ];
 
     let rowsData = [];
+    let absencesData = [];
+    let isBusy = false;
 
     const listEl = document.getElementById("planningList");
     const counterGridEl = document.getElementById("counterGrid");
+    const absencesSectionEl = document.getElementById("absencesSection");
+    const absencesListEl = document.getElementById("absencesList");
     const statusEl = document.getElementById("statusBanner");
     const filterPoubelleEl = document.getElementById("filterPoubelle");
     const filterCoproEl = document.getElementById("filterCopro");
@@ -440,16 +495,18 @@
       statusEl.textContent = "";
     }
 
+    function normalizeDateKey(raw) {
+      const m = String(raw || "").match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+      return m ? m[1] : String(raw || "").trim();
+    }
+
     function parseDateFR(rawDate) {
       if (!rawDate) return null;
       const str = String(rawDate).trim();
 
       const frMatch = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
       if (frMatch) {
-        const jour = Number(frMatch[1]);
-        const mois = Number(frMatch[2]) - 1;
-        const annee = Number(frMatch[3]);
-        return new Date(annee, mois, jour, 12, 0, 0);
+        return new Date(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]), 12, 0, 0);
       }
 
       const parsed = new Date(str);
@@ -461,35 +518,34 @@
           day: "numeric"
         }).formatToParts(parsed);
 
-        const day = Number(parts.find((p) => p.type === "day").value);
-        const month = Number(parts.find((p) => p.type === "month").value) - 1;
-        const year = Number(parts.find((p) => p.type === "year").value);
-        return new Date(year, month, day, 12, 0, 0);
+        return new Date(
+          Number(parts.find((p) => p.type === "year").value),
+          Number(parts.find((p) => p.type === "month").value) - 1,
+          Number(parts.find((p) => p.type === "day").value),
+          12, 0, 0
+        );
       }
-
       return null;
     }
 
     function formatJolieDate(rawDate) {
-      const dateObj = parseDateFR(rawDate);
-      if (!dateObj) return String(rawDate || "");
-
+      const d = parseDateFR(rawDate);
+      if (!d) return String(rawDate || "");
       return new Intl.DateTimeFormat("fr-FR", {
         weekday: "long",
         day: "numeric",
         month: "long"
-      }).format(dateObj);
+      }).format(d);
     }
 
     function isDatePassee(rawDate) {
-      const dateObj = parseDateFR(rawDate);
-      if (!dateObj) return false;
-      const aujourdhui = new Date();
-      aujourdhui.setHours(0, 0, 0, 0);
-      return dateObj < aujourdhui;
+      const d = parseDateFR(rawDate);
+      if (!d) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return d < today;
     }
 
-    // Calcule une clé de semaine ISO si la colonne "semaine" est absente
     function getWeekKeyFromDate(rawDate) {
       const dateObj = parseDateFR(rawDate);
       if (!dateObj) return "Semaine";
@@ -507,16 +563,22 @@
       const annee = match[1];
       const num = Number(match[2]);
       const estImpaire = num % 2 !== 0;
-      // const infoJaune = estImpaire ? " · collecte jaunes lundi" : "";
-      // return `Semaine ${num} (${annee}, ${estImpaire ? "impaire" : "paire"}${infoJaune})`;
-      return `Semaine ${num} (${estImpaire ? "impaire — jaunes" : "paire"})`;
+      const infoJaune = estImpaire ? " · collecte jaunes lundi" : "";
+      return `Semaine ${num} (${annee}, ${estImpaire ? "impaire" : "paire"}${infoJaune})`;
     }
 
-    // Compteur inchangé : compte chaque entrée/sortie individuellement
+    function getAbsencesPourDate(rawDate) {
+      const key = normalizeDateKey(rawDate);
+      return absencesData.filter((a) => a.type === "DATE" && normalizeDateKey(a.cible) === key);
+    }
+
+    function getAbsencesPourSemaine(weekKey) {
+      return absencesData.filter((a) => a.type === "SEMAINE" && String(a.cible) === String(weekKey));
+    }
+
     function rendreCompteur() {
       const counts = {};
       COPROS.forEach((c) => { counts[c] = 0; });
-
       rowsData.forEach((row) => {
         if (row.copro && Object.prototype.hasOwnProperty.call(counts, row.copro)) {
           counts[row.copro]++;
@@ -535,98 +597,119 @@
       });
     }
 
-    async function chargerPlanning() {
+    function rendreAbsencesResume() {
+      if (!absencesData.length) {
+        absencesSectionEl.style.display = "none";
+        absencesListEl.innerHTML = "";
+        return;
+      }
+
+      absencesSectionEl.style.display = "block";
+      absencesListEl.innerHTML = "";
+      absencesData.forEach((a) => {
+        const chip = document.createElement("span");
+        chip.className = "absence-chip";
+        const cibleLabel = a.type === "SEMAINE" ? formatLibelleSemaine(a.cible) : formatJolieDate(a.cible);
+        const remp = a.remplacant ? ` → ${a.remplacant}` : "";
+        chip.textContent = `${a.copro} absent (${cibleLabel}${remp})`;
+        absencesListEl.appendChild(chip);
+      });
+    }
+
+    function setControlsDisabled(disabled) {
+      refreshBtn.disabled = disabled;
+      listEl.querySelectorAll("select, button").forEach((el) => {
+        el.disabled = disabled;
+      });
+    }
+
+    async function chargerPlanning(options = { keepStatus: false }) {
       if (!API_URL || API_URL.startsWith("COLLEZ_ICI")) {
         showStatus("Configurez d'abord la constante API_URL dans index.html avec l'URL de votre Apps Script.", "error");
         return;
       }
 
-      refreshBtn.disabled = true;
-      showStatus("Chargement du planning en cours...", "info");
+      isBusy = true;
+      setControlsDisabled(true);
+      if (!options.keepStatus) {
+        showStatus("Chargement du planning et des absences...", "info");
+      }
 
       try {
         const res = await fetch(API_URL, { method: "GET" });
         if (!res.ok) throw new Error("Réponse réseau invalide");
         const data = await res.json();
-        rowsData = Array.isArray(data) ? data : [];
-        hideStatus();
+
+        if (Array.isArray(data)) {
+          rowsData = data;
+          absencesData = [];
+        } else {
+          rowsData = Array.isArray(data.planning) ? data.planning : [];
+          absencesData = Array.isArray(data.absences) ? data.absences : [];
+        }
+
+        if (!options.keepStatus) hideStatus();
         rendreCompteur();
+        rendreAbsencesResume();
         rendreListe();
       } catch (err) {
         console.error(err);
         showStatus("Impossible de charger le planning. Vérifiez l'URL de l'Apps Script.", "error");
       } finally {
-        refreshBtn.disabled = false;
+        isBusy = false;
+        setControlsDisabled(false);
       }
     }
 
-    // Modification d'un seul créneau
-    async function mettreAJourCopro(id, nouveauCopro, selectEl, savingEl) {
-      const ancienneValeur = selectEl.dataset.currentValue;
-      selectEl.disabled = true;
-      savingEl.textContent = "Enregistrement...";
+    async function envoyerRequete(payload, labelAction) {
+      if (isBusy) return;
+      isBusy = true;
+      setControlsDisabled(true);
+      showStatus(`${labelAction} en cours...`, "info");
 
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ id, nouveauCopro })
+          body: JSON.stringify(payload)
         });
-
         const result = await res.json();
         if (result.status !== "success") {
-          throw new Error(result.message || "Échec de la mise à jour");
+          throw new Error(result.message || "Erreur serveur");
         }
-
-        const item = rowsData.find((r) => String(r.id) === String(id));
-        if (item) item.copro = nouveauCopro;
-
-        rendreCompteur();
-        rendreListe();
+        isBusy = false;
+        await chargerPlanning({ keepStatus: false });
       } catch (err) {
         console.error(err);
-        selectEl.value = ancienneValeur;
-        savingEl.textContent = "Erreur";
-        showStatus("La modification n'a pas pu être enregistrée. Réessayez dans un instant.", "error");
-      } finally {
-        selectEl.disabled = false;
+        isBusy = false;
+        setControlsDisabled(false);
+        showStatus(`Échec : ${err.message || "réessayez dans un instant."}`, "error");
       }
     }
 
-    // Modification de toute la semaine d'un coup
-    async function mettreAJourSemaine(semaineKey, nouveauCopro, selectEl, statusSpan) {
-      if (!nouveauCopro) return;
-      selectEl.disabled = true;
-      statusSpan.textContent = "Mise à jour...";
+    function createCoproSelect(options, selectedValue, className, ariaLabel, placeholderText = null) {
+      const select = document.createElement("select");
+      select.className = className;
+      select.setAttribute("aria-label", ariaLabel);
 
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ semaine: semaineKey, nouveauCopro })
-        });
-
-        const result = await res.json();
-        if (result.status !== "success") {
-          throw new Error(result.message || "Échec de la mise à jour de la semaine");
-        }
-
-        rowsData.forEach((row) => {
-          const rowWeek = row.semaine || getWeekKeyFromDate(row.date);
-          if (String(rowWeek) === String(semaineKey)) {
-            row.copro = nouveauCopro;
-          }
-        });
-
-        rendreCompteur();
-        rendreListe();
-      } catch (err) {
-        console.error(err);
-        statusSpan.textContent = "Erreur";
-        showStatus("La mise à jour de la semaine a échoué. Réessayez dans un instant.", "error");
-      } finally {
-        selectEl.disabled = false;
+      if (placeholderText !== null) {
+        const ph = document.createElement("option");
+        ph.value = "";
+        ph.textContent = placeholderText;
+        select.appendChild(ph);
       }
+
+      const set = new Set(options);
+      if (selectedValue) set.add(selectedValue);
+
+      set.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selectedValue) opt.selected = true;
+        select.appendChild(opt);
+      });
+      return select;
     }
 
     function rendreListe() {
@@ -636,7 +719,7 @@
 
       const filtered = rowsData.filter((row) => {
         const matchPoubelle = poubelleFilter === "ALL" || row.poubelle === poubelleFilter;
-        const matchCopro = coproFilter === "ALL" || row.copro === coproFilter;
+        const matchCopro = coproFilter === "ALL" || row.copro === coproFilter || row.copro_initial === coproFilter;
         const matchDate = !onlyUpcoming || !isDatePassee(row.date);
         return matchPoubelle && matchCopro && matchDate;
       });
@@ -648,25 +731,21 @@
         return;
       }
 
-      // Regrouper par semaine en conservant l'ordre chronologique
       const weeksMap = new Map();
       filtered.forEach((row) => {
         const weekKey = row.semaine || getWeekKeyFromDate(row.date);
-        if (!weeksMap.has(weekKey)) {
-          weeksMap.set(weekKey, []);
-        }
+        if (!weeksMap.has(weekKey)) weeksMap.set(weekKey, []);
         weeksMap.get(weekKey).push(row);
       });
 
       weeksMap.forEach((items, weekKey) => {
         const allPast = items.every((r) => isDatePassee(r.date));
-
         const weekCard = document.createElement("div");
         weekCard.className = allPast ? "week-card past" : "week-card";
 
-        // Déterminer si toute la semaine est attribuée à la même personne
         const uniqueCopros = [...new Set(items.map((r) => r.copro).filter(Boolean))];
         const commonCopro = uniqueCopros.length === 1 ? uniqueCopros[0] : "";
+        const weekAbsences = getAbsencesPourSemaine(weekKey);
 
         const header = document.createElement("div");
         header.className = "week-header";
@@ -678,39 +757,55 @@
         const actions = document.createElement("div");
         actions.className = "week-actions";
 
-        const label = document.createElement("span");
-        label.className = "week-label";
-        label.textContent = "Toute la semaine :";
-
-        const weekStatus = document.createElement("span");
-        weekStatus.className = "saving-tag";
-
-        const weekSelect = document.createElement("select");
-        weekSelect.className = "week-select";
-        weekSelect.setAttribute("aria-label", `Changer toute la ${formatLibelleSemaine(weekKey)}`);
-
-        const placeholderOpt = document.createElement("option");
-        placeholderOpt.value = "";
-        placeholderOpt.textContent = commonCopro ? `${commonCopro} (toute la semaine)` : "— Attribuer la semaine —";
-        weekSelect.appendChild(placeholderOpt);
-
-        COPROS.forEach((name) => {
-          const opt = document.createElement("option");
-          opt.value = name;
-          opt.textContent = name;
-          if (name === commonCopro) opt.selected = true;
-          weekSelect.appendChild(opt);
-        });
-
+        const weekSelect = createCoproSelect(
+          COPROS,
+          commonCopro,
+          "week-select",
+          `Attribuer toute la ${formatLibelleSemaine(weekKey)}`,
+          commonCopro ? `${commonCopro} (toute la semaine)` : "— Toute la semaine —"
+        );
         weekSelect.addEventListener("change", (e) => {
           if (e.target.value) {
-            mettreAJourSemaine(weekKey, e.target.value, weekSelect, weekStatus);
+            envoyerRequete({ semaine: weekKey, nouveauCopro: e.target.value }, "Mise à jour de la semaine");
           }
         });
 
-        actions.appendChild(weekStatus);
-        actions.appendChild(label);
+        const weekAbsentSelect = createCoproSelect(
+          COPROS,
+          commonCopro || items[0]?.copro_initial || "",
+          "absent-select",
+          `Foyer absent sur ${formatLibelleSemaine(weekKey)}`
+        );
+
+        const weekAbsentBtn = document.createElement("button");
+        weekAbsentBtn.type = "button";
+        weekAbsentBtn.className = "btn-absent";
+        weekAbsentBtn.textContent = "Semaine absente";
+        weekAbsentBtn.addEventListener("click", () => {
+          const absent = weekAbsentSelect.value;
+          if (!absent) return;
+          if (window.confirm(`Signaler l'absence de ${absent} sur ${formatLibelleSemaine(weekKey)} et reprogrammer équitablement ?`)) {
+            envoyerRequete({ mode: "ABSENCE_SEMAINE", semaine: weekKey, copro: absent }, "Reprogrammation de la semaine");
+          }
+        });
+
         actions.appendChild(weekSelect);
+        actions.appendChild(weekAbsentSelect);
+        actions.appendChild(weekAbsentBtn);
+
+        if (weekAbsences.length > 0) {
+          const resumeWeekBtn = document.createElement("button");
+          resumeWeekBtn.type = "button";
+          resumeWeekBtn.className = "btn-resume";
+          resumeWeekBtn.textContent = "Reprendre la semaine";
+          resumeWeekBtn.addEventListener("click", () => {
+            const coproToRestore = weekAbsences[0].copro;
+            if (window.confirm(`Annuler l'absence de ${coproToRestore} sur ${formatLibelleSemaine(weekKey)} et reprendre le tour ?`)) {
+              envoyerRequete({ mode: "CANCEL_ABSENCE_SEMAINE", semaine: weekKey, copro: coproToRestore }, "Reprise de la semaine");
+            }
+          });
+          actions.appendChild(resumeWeekBtn);
+        }
 
         header.appendChild(title);
         header.appendChild(actions);
@@ -721,8 +816,8 @@
 
         items.forEach((row) => {
           const isJaune = String(row.poubelle).toLowerCase().includes("jaune");
-          const badgeClass = isJaune ? "badge-jaune" : "badge-verte";
-          const dotClass = isJaune ? "dot-jaune" : "dot-verte";
+          const dateAbsences = getAbsencesPourDate(row.date);
+          const hasAbsence = row.statut === "ABSENT" || dateAbsences.length > 0 || weekAbsences.length > 0;
 
           const itemEl = document.createElement("div");
           itemEl.className = "item";
@@ -731,48 +826,76 @@
           left.className = "item-left";
 
           const badge = document.createElement("span");
-          badge.className = `badge ${badgeClass}`;
-          badge.innerHTML = `<span class="dot ${dotClass}"></span>${row.poubelle || ""}`;
+          badge.className = `badge ${isJaune ? "badge-jaune" : "badge-verte"}`;
+          badge.innerHTML = `<span class="dot ${isJaune ? "dot-jaune" : "dot-verte"}"></span>${row.poubelle || ""}`;
 
           const jolieDate = formatJolieDate(row.date);
-
           const info = document.createElement("div");
           info.innerHTML = `
             <div class="date-text">${jolieDate}</div>
-            <div class="action-text">${row.action || ""}</div>
+            <div class="action-text">${row.action || ""}${row.copro_initial && row.copro_initial !== row.copro ? ` · initial : ${row.copro_initial}` : ""}</div>
           `;
 
           left.appendChild(badge);
           left.appendChild(info);
 
+          if (hasAbsence) {
+            const absBadge = document.createElement("span");
+            absBadge.className = "badge-absent";
+            absBadge.textContent = "Absence enregistrée";
+            left.appendChild(absBadge);
+          }
+
           const right = document.createElement("div");
           right.className = "item-right";
 
-          const savingTag = document.createElement("span");
-          savingTag.className = "saving-tag";
-
-          const select = document.createElement("select");
-          select.className = "copro-select";
-          select.setAttribute("aria-label", `Copropriétaire pour ${jolieDate} ${row.action}`);
-
-          const optionsSet = new Set(COPROS);
-          if (row.copro) optionsSet.add(row.copro);
-
-          optionsSet.forEach((name) => {
-            const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
-            if (name === row.copro) opt.selected = true;
-            select.appendChild(opt);
-          });
-
-          select.dataset.currentValue = row.copro || "";
+          const select = createCoproSelect(
+            COPROS,
+            row.copro || "",
+            "copro-select",
+            `Copropriétaire pour ${jolieDate} ${row.action}`
+          );
           select.addEventListener("change", (e) => {
-            mettreAJourCopro(row.id, e.target.value, select, savingTag);
+            envoyerRequete({ id: row.id, nouveauCopro: e.target.value }, "Enregistrement");
           });
 
-          right.appendChild(savingTag);
+          const absentSelect = createCoproSelect(
+            COPROS,
+            row.copro_initial || row.copro || "",
+            "absent-select",
+            `Foyer absent le ${jolieDate}`
+          );
+
+          const absentBtn = document.createElement("button");
+          absentBtn.type = "button";
+          absentBtn.className = "btn-absent";
+          absentBtn.textContent = "Absent";
+          absentBtn.addEventListener("click", () => {
+            const absent = absentSelect.value;
+            if (!absent) return;
+            if (window.confirm(`Signaler l'absence de ${absent} le ${jolieDate} (${row.action}) et reprogrammer équitablement ?`)) {
+              envoyerRequete({ mode: "ABSENCE_DATE", id: row.id, copro: absent }, "Reprogrammation");
+            }
+          });
+
           right.appendChild(select);
+          right.appendChild(absentSelect);
+          right.appendChild(absentBtn);
+
+          if (hasAbsence) {
+            const resumeBtn = document.createElement("button");
+            resumeBtn.type = "button";
+            resumeBtn.className = "btn-resume";
+            resumeBtn.textContent = "Reprendre mon tour";
+            resumeBtn.addEventListener("click", () => {
+              const coproToRestore = dateAbsences[0]?.copro || weekAbsences[0]?.copro || row.copro_initial || absentSelect.value;
+              if (!coproToRestore) return;
+              if (window.confirm(`Annuler l'absence de ${coproToRestore} le ${jolieDate} et reprendre le tour ?`)) {
+                envoyerRequete({ mode: "CANCEL_ABSENCE_DATE", id: row.id, copro: coproToRestore }, "Reprise du tour");
+              }
+            });
+            right.appendChild(resumeBtn);
+          }
 
           itemEl.appendChild(left);
           itemEl.appendChild(right);
@@ -787,9 +910,9 @@
     filterPoubelleEl.addEventListener("change", rendreListe);
     filterCoproEl.addEventListener("change", rendreListe);
     upcomingOnlyEl.addEventListener("change", rendreListe);
-    refreshBtn.addEventListener("click", chargerPlanning);
+    refreshBtn.addEventListener("click", () => chargerPlanning({ keepStatus: false }));
 
-    chargerPlanning();
+    chargerPlanning({ keepStatus: false });
   </script>
 </body>
 </html>
