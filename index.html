@@ -716,10 +716,14 @@
       const poubelleFilter = filterPoubelleEl.value;
       const coproFilter = filterCoproEl.value;
       const onlyUpcoming = upcomingOnlyEl.checked;
+      const norm = (v) => String(v || "").trim().toLowerCase();
 
       const filtered = rowsData.filter((row) => {
-        const matchPoubelle = poubelleFilter === "ALL" || row.poubelle === poubelleFilter;
-        const matchCopro = coproFilter === "ALL" || row.copro === coproFilter || row.copro_initial === coproFilter;
+        const matchPoubelle = poubelleFilter === "ALL" || norm(row.poubelle) === norm(poubelleFilter);
+        const matchCopro =
+          coproFilter === "ALL" ||
+          norm(row.copro) === norm(coproFilter) ||
+          norm(row.copro_initial) === norm(coproFilter);
         const matchDate = !onlyUpcoming || !isDatePassee(row.date);
         return matchPoubelle && matchCopro && matchDate;
       });
@@ -727,7 +731,7 @@
       listEl.innerHTML = "";
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="week-card"><div class="item"><span class="action-text">Aucun créneau à afficher avec ces filtres.</span></div></div>`;
+        listEl.innerHTML = `<div class="week-card"><div class="item"><span class="action-text">Aucun créneau à afficher (total chargé : ${rowsData.length}, « À venir » : ${onlyUpcoming ? "oui" : "non"}).</span></div></div>`;
         return;
       }
 
